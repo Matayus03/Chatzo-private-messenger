@@ -62,25 +62,4 @@ async function start() {
     }
 }
 
-import net from "node:net";
-
-const socket = net.createConnection({
-    host: process.env.SMTP_HOST,
-    port: Number(process.env.SMTP_PORT)
-});
-
-socket.on("connect", () => {
-    console.log("SMTP TCP CONNECTION OK");
-    socket.destroy();
-});
-
-socket.on("error", (err) => {
-    console.error("SMTP TCP CONNECTION ERROR:", err);
-});
-
-socket.setTimeout(10000, () => {
-    console.error("SMTP TCP CONNECTION TIMEOUT");
-    socket.destroy();
-});
-
 start();
