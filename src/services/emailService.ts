@@ -1,32 +1,23 @@
-import nodemailer from "nodemailer";
+import { Resend } from "resend";
 
-const transporter = nodemailer.createTransport({
-    host: process.env.SMTP_HOST,
-    port: Number(process.env.SMTP_PORT),
-    secure: false,
-    auth: {
-        user: process.env.SMTP_USER,
-        pass: process.env.SMTP_PASSWORD
-    }
-});
-
-transporter.verify((error, success) => {
-    if (error) {
-        console.error("SMTP connection error:", error);
-    } else {
-        console.log("SMTP server ready");
-    }
-});
+const resend = new Resend(process.env.RESEND_API_KEY);
 
 async function sendVerificationEmail(email: string, code: string) {
-    await transporter.sendMail({
-        from: process.env.SMTP_FROM,
+    const { data, error } = await resend.emails.send({
+        from: "Chatzo <onboarding@resend.dev>",
         to: email,
-        subject: "Verifica il tuo account",
+        subject: "Verifica il tuo account Chatzo",
         text: `Il tuo codice di verifica è ${code}`
     });
+
+    if (error) {
+        console.error("Resend error:", error);
+        throw new Error("Failed to send verification email");
+    }
+
+    console.log("Verification email sent:", data?.id);
 }
 
 export default {
     sendVerificationEmail
-}
+};
